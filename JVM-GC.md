@@ -67,3 +67,11 @@
       -XX:G1ReservePercent=n : 预留空间的空闲百分比，以降低目标空间的溢出风险，默认为10%
       
       示例：-Xmx3072m -Xms3072m -XX:+UseG1GC -XX:+PrintGCDetails
+
+
+***
+## GC日志：
+
+  **Allocation Failure**: eden给新对象申请空间，但是eden剩余的合适空间不够所需的大小导致的minor gc  
+  **Full GC**: Full GC${时间戳}:[${收集器名称}:GC前内存大小->GC后内存大小(总内存大小),GC耗时],[...]; 如果是通过调用System.gc()方式，则显示Full GC (System.gc()): ....  
+ 
