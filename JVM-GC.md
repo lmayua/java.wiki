@@ -21,6 +21,13 @@
   重新标记（CMS remark）：修正并发标记期间因用户程序继续运作而导致标记产生变动的那一部分对象的标记记录，(stop the world)  
   并发清除（CMS concurrent sweep）并发清除未标记的不可达对象，和用户线程并发  
   
+  缺陷：  
+  1.CPU资源敏感  
+  2.无法处理浮动垃圾，可能出现“Concurrent Mode Failure”失败而导致另一次Full GC的产生  
+  3.会产生大量空间碎片  
+  -XX:+UseCMSCompactAtFullCollection: FullGC时开启内存碎片的合并整理过程开关（默认开启）  
+  -XX:+CMSFullGCsBeforeCompaction: 设置执行多少次不压缩的Full GC后，跟着来一次带压缩的（默认0）  
+
       常用参数：
       -XX:+UseCMSCompactAtFullCollection: FullGC时开启内存碎片的合并整理过程开关（默认开启）
       -XX:+CMSFullGCsBeforeCompaction: 设置执行多少次不压缩的Full GC后，跟着来一次带压缩的（默认0）
@@ -32,14 +39,6 @@
       -XX:CMSInitiatingOccupancyFraction=70 是指设定CMS在对内存占用率达到70%的时候开始GC(因为CMS会有浮动垃圾,所以一般都较早启动GC)
       -XX:+UseCMSInitiatingOccupancyOnly 只是用设定的回收阈值(上面指定的70%),如果不指定,JVM仅在第一次使用设定值,后续则自动调整  
 
-
-  缺陷：  
-  1.CPU资源敏感  
-  2.无法处理浮动垃圾，可能出现“Concurrent Mode Failure”失败而导致另一次Full GC的产生  
-  3.会产生大量空间碎片  
-  -XX:+UseCMSCompactAtFullCollection: FullGC时开启内存碎片的合并整理过程开关（默认开启）  
-  -XX:+CMSFullGCsBeforeCompaction: 设置执行多少次不压缩的Full GC后，跟着来一次带压缩的（默认0）  
-
 * G1收集器（garbage-first，JDK1.7）  
   初始标记（Initial Marking）：标记一下GC Roots能直接关联到的对象，并且修改TAMS（Next Top at Mark Start）的值，让下一阶段用户程序   
   并发运行时，能在正确可用的Region中创建新对象，这阶段需要停顿线程，但耗时很短  
@@ -48,10 +47,10 @@
   筛选回收（Live Data Counting and Evacuation）：首先对各个Region的回收价值和成本进行排序，根据用户所期望的GC停顿时间来制定回收计划  
   
   特点：  
-  并行与并发  
-  分代收集  
-  空间整合  
-  可预测的停顿  
+  并行与并发：与CMS类似，短暂停顿，并发执行  
+  分代收集：区分新生代、老年代，新生代中区分Eden和Survivor  
+  空间整合：内存分为多个1~32M大小的Region，整体使用“标记-整理”算法，局部（两个Region之间）使用“复制”算法，不会产生空间碎片  
+  可预测的停顿：可以配置回收最大不超过多少毫秒  
 
     配置：
     
