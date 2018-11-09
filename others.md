@@ -20,3 +20,6 @@ Java对象命名：
 
 ***
 [令牌桶限流器](https://blog.csdn.net/tianyaleixiaowu/article/details/74942021)
+
+***
+RamUsageEstimator
