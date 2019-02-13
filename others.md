@@ -34,3 +34,112 @@ RamUsageEstimator
 详细设计重点在于对模块进行实现，将模块的对象分解为属性和方法，并阐述如何实现。主要工作视根据模块概要设计详细描述对于模块内对象的实现，包括对象的职责、属性、方法、对象内功能的流程图、对象关联的类、对象的异常。(需要绘制的主要为类图)
 
 概括的说，架构解决系统核心用例以及关键性需求的设计，形成抽象的基础结构，划分模块、形成模块接口。概要解决模块以及模块接口的实现，形成模块中核心对象以及对象的接口定义。详细解决模块中具体对象的实现以及对象接口的实现。
+
+
+***
+[log4j引发的线程卡死](https://www.cnblogs.com/softidea/p/4242528.html)
+
+Found one Java-level deadlock:
+=============================
+"client.worker-thread-4":
+  waiting to lock monitor 0x00007f0f3c0010f8 (object 0x00000000bcd1ba60, a java.io.PrintStream),
+  which is held by "pool-5-thread-2"
+"pool-5-thread-2":
+  waiting to lock monitor 0x00007f0f94025578 (object 0x00000000bcd1db10, a org.apache.log4j.ConsoleAppender),
+  which is held by "client.worker-thread-4"
+
+Java stack information for the threads listed above:
+===================================================
+"client.worker-thread-4":
+	at java.io.PrintStream.write(PrintStream.java:478)
+	- waiting to lock <0x00000000bcd1ba60> (a java.io.PrintStream)
+	at org.jboss.stdio.StdioContext$DelegatingPrintStream.write(StdioContext.java:264)
+	at sun.nio.cs.StreamEncoder.writeBytes(StreamEncoder.java:221)
+	at sun.nio.cs.StreamEncoder.implFlushBuffer(StreamEncoder.java:291)
+	at sun.nio.cs.StreamEncoder.implFlush(StreamEncoder.java:295)
+	at sun.nio.cs.StreamEncoder.flush(StreamEncoder.java:141)
+	- locked <0x00000000bcd1dac0> (a java.io.OutputStreamWriter)
+	at java.io.OutputStreamWriter.flush(OutputStreamWriter.java:229)
+	at org.apache.log4j.helpers.QuietWriter.flush(QuietWriter.java:59)
+	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:324)
+	at org.apache.log4j.WriterAppender.append(WriterAppender.java:162)
+	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:251)
+	- locked <0x00000000bcd1db10> (a org.apache.log4j.ConsoleAppender)
+	at org.apache.log4j.JBossAppenderHandler.doPublish(JBossAppenderHandler.java:42)
+	at org.jboss.logmanager.ExtHandler.publish(ExtHandler.java:79)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:296)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.Logger.logRaw(Logger.java:721)
+	at org.jboss.logmanager.Logger.warning(Logger.java:457)
+	at com.caucho.hessian.io.SerializerFactory.getDeserializer(SerializerFactory.java:669)
+	at com.caucho.hessian.io.SerializerFactory.getObjectDeserializer(SerializerFactory.java:577)
+	at com.caucho.hessian.io.SerializerFactory.getObjectDeserializer(SerializerFactory.java:553)
+	at com.caucho.hessian.io.Hessian2Input.readObjectDefinition(Hessian2Input.java:2154)
+	at com.caucho.hessian.io.Hessian2Input.readObject(Hessian2Input.java:2091)
+	at com.caucho.hessian.io.Hessian2Input.readObject(Hessian2Input.java:1641)
+	at com.caucho.hessian.io.UnsafeDeserializer$ObjectFieldDeserializer.deserialize(UnsafeDeserializer.java:417)
+	at com.caucho.hessian.io.UnsafeDeserializer.readObject(UnsafeDeserializer.java:239)
+	at com.caucho.hessian.io.UnsafeDeserializer.readObject(UnsafeDeserializer.java:150)
+	at com.caucho.hessian.io.Hessian2Input.readObjectInstance(Hessian2Input.java:2188)
+	at com.caucho.hessian.io.Hessian2Input.readObject(Hessian2Input.java:1695)
+	at com.caucho.hessian.io.Hessian2Input.readObject(Hessian2Input.java:1679)
+	at com.suning.rsf.serialization.hessian.HessianObjectInput.readObject(HessianObjectInput.java:28)
+	at com.suning.rsf.serialization.hessian.HessianSerializer.deserialize(HessianSerializer.java:36)
+	at com.suning.rsf.protocol.tcp.AbstractResultCoder.decode(AbstractResultCoder.java:33)
+	at com.suning.framework.commons.net.tcp.netty.NettyTcpMessageDecoder.decode(NettyTcpMessageDecoder.java:48)
+	at io.netty.handler.codec.LengthFieldBasedFrameDecoder.decode(LengthFieldBasedFrameDecoder.java:343)
+	at io.netty.handler.codec.ByteToMessageDecoder.decodeRemovalReentryProtection(ByteToMessageDecoder.java:489)
+	at io.netty.handler.codec.ByteToMessageDecoder.callDecode(ByteToMessageDecoder.java:428)
+	at io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:265)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:362)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:348)
+	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:340)
+	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1359)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:362)
+	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:348)
+	at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:935)
+	at io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:134)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:645)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:580)
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:497)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:459)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:858)
+	at java.lang.Thread.run(Thread.java:745)
+"pool-5-thread-2":
+	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:231)
+	- waiting to lock <0x00000000bcd1db10> (a org.apache.log4j.ConsoleAppender)
+	at org.apache.log4j.JBossAppenderHandler.doPublish(JBossAppenderHandler.java:42)
+	at org.jboss.logmanager.ExtHandler.publish(ExtHandler.java:79)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:296)
+	at org.jboss.logmanager.LoggerNode.publish(LoggerNode.java:304)
+	at org.jboss.logmanager.Logger.logRaw(Logger.java:721)
+	at org.jboss.logmanager.Logger.log(Logger.java:506)
+	at org.jboss.stdio.AbstractLoggingWriter.write(AbstractLoggingWriter.java:71)
+	- locked <0x00000000bcdb2d48> (a java.lang.StringBuilder)
+	at org.jboss.stdio.WriterOutputStream.finish(WriterOutputStream.java:143)
+	at org.jboss.stdio.WriterOutputStream.flush(WriterOutputStream.java:164)
+	- locked <0x00000000bcdb3010> (a sun.nio.cs.UTF_8$Decoder)
+	at java.io.PrintStream.write(PrintStream.java:482)
+	- locked <0x00000000bcd1ba60> (a java.io.PrintStream)
+	at sun.nio.cs.StreamEncoder.writeBytes(StreamEncoder.java:221)
+	at sun.nio.cs.StreamEncoder.implFlushBuffer(StreamEncoder.java:291)
+	at sun.nio.cs.StreamEncoder.flushBuffer(StreamEncoder.java:104)
+	- locked <0x00000000bcdb3068> (a java.io.OutputStreamWriter)
+	at java.io.OutputStreamWriter.flushBuffer(OutputStreamWriter.java:185)
+	at java.io.PrintStream.newLine(PrintStream.java:546)
+	- locked <0x00000000bcd1ba60> (a java.io.PrintStream)
+	at java.io.PrintStream.println(PrintStream.java:807)
+	- locked <0x00000000bcd1ba60> (a java.io.PrintStream)
+	at org.jboss.stdio.StdioContext$DelegatingPrintStream.println(StdioContext.java:474)
+	at com.suning.orw.risk.service.impl.RiskLevelSumTask.call(RiskLevelSumTask.java:67)
+	at com.suning.orw.risk.service.impl.RiskLevelSumTask.call(RiskLevelSumTask.java:32)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1142)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)
+	at java.lang.Thread.run(Thread.java:745)
+
+Found 1 deadlock.
