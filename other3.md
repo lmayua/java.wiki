@@ -1,0 +1,6 @@
+serialVersionUID:    
+serialVersionUID是根据类名、接口名、成员方法及属性等来生成一个64位的哈希字段,当修改后的类去反序列化的时候发现该类的serialVersionUID值和之前保存在问价中的serialVersionUID值不一致，所以就会抛出异常；
+而显示的设置serialVersionUID值就可以保证版本的兼容性，如果你在类中写上了这个值，就算类变动了，它反序列化的时候也能和文件中的原值匹配上。而新增的值则会设置成null，删除的值则不会显示；    
+
+transient:    
+非序列化，标记成员变量在序列化时，不对其进行序列化操作，例如java.util.HashMap中的table属性，数据基于hash值分布，而在不同环境中相同数据的hash值可能不同，所有不能序列化，HashMap提供readObject和writeObject方法进行数据的传输解析；
